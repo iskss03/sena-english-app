@@ -439,7 +439,7 @@ const ROW = { m: 26, d: 38, p: 40, f: 34 };
 const dlY = h => ROW.d - 4 - (h - 9) / 6.5 * (ROW.d - 10);
 function renderTL() {
   const rows = sel(), la = lat(), F = frost();
-  const lab = `<div class="tl-l"><div class="h-m"></div><div class="h-d dl">昼の長さ</div>${rows.map(p => `<div class="h-p" title="${p.name}">${SHORT[p.id]}</div>`).join('')}<div class="h-f"></div></div>`;
+  const lab = `<div class="tl-l"><div class="h-m"></div><div class="h-d dl">昼の長さ</div>${rows.map(p => `<div class="h-p${SHORT[p.id].length >= 5 ? ' lg' : ''}${SHORT[p.id].length >= 7 ? ' xl' : ''}" title="${p.name}">${SHORT[p.id]}</div>`).join('')}<div class="h-f"></div></div>`;
   let months = '', grid = '';
   for (let m = 0; m < 12; m++) {
     const s = new Date(YEAR, m, 1), mid = new Date(YEAR, m, 15);

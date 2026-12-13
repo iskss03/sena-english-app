@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ガーデンプランナー</title>
+<meta name="claude:search" content="日本の家庭菜園向けのガーデンプランナー。都道府県や郵便番号から地域区分と遅霜の目安を出し、窓辺・鉢・花壇・畑に合わせて野菜やハーブ、花を選ぶと、1年の栽培カレンダーとやることリスト、植え付けガイドを作ります。日本地図と植物画のイラストで、スマホでも使いやすい一画面一操作のデザインです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Zen+Old+Mincho:wght@500;600;700;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="defs"></div>
+
+<!-- 1. 場所と置き場所 -->
+<section id="setup" class="screen" aria-label="場所と置き場所">
+  <div class="shell">
+    <div class="frame">
+      <header class="hero">
+        <div id="heroL"></div>
+        <div class="hero-title">
+          <h1>ガーデンプランナー</h1>
+          <svg viewBox="0 0 230 112" aria-hidden="true"><text x="115" y="48" text-anchor="middle">ガーデン</text><text x="115" y="102" text-anchor="middle">プランナー</text></svg>
+        </div>
+        <div id="heroR"></div>
+      </header>
+
+      <div class="steps" id="steps">
+        <section class="step" id="stepLoc" aria-labelledby="hLoc">
+          <div class="step-h">
+            <span class="num">1</span><h2 id="hLoc">お庭はどこですか？</h2>
+            <label class="zip" for="zip"><span id="zipIc"></span>〒<input id="zip" inputmode="numeric" autocomplete="postal-code" placeholder="郵便番号" maxlength="8" aria-label="郵便番号"></label>
+          </div>
+          <div class="map-wrap">
+            <svg id="map" role="group" aria-label="日本地図。都道府県をタップして選びます"></svg>
+            <div class="map-hint" id="mapHint">地図をタップして選べます</div>
+            <button class="pill map-all" id="mapAll" hidden>全国を表示</button>
+          </div>
+          <div class="loc" id="loc"></div>
+        </section>
+
+        <section class="step" id="stepCon" aria-labelledby="hCon">
+          <div class="step-h"><span class="num">2</span><h2 id="hCon">何に植えますか？</h2></div>
+          <div class="opts" id="opts" role="radiogroup" aria-labelledby="hCon"></div>
+          <div class="size" id="size"></div>
+        </section>
+      </div>
+      <div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i></div>
+
+      <div class="cta">
+        <span class="note" id="ctaNote"></span>
+        <button class="lib-link" id="libOpen" hidden>保存したプラン</button>
+        <button class="btn primary big" id="ctaBtn">植物を選ぶ</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 植物とプラン -->
+<section id="planner" class="screen v-list" aria-label="植物とプラン" hidden>
+  <aside class="side" aria-label="植物を選ぶ">
+    <div class="side-h">
+      <button class="icon-btn" id="backSetup" aria-label="場所と置き場所に戻る"></button>
+      <div class="side-loc"><b id="sideLoc"></b><span id="sideFrost"></span></div>
+      <button class="icon-btn" id="soundBtn" aria-pressed="false" aria-label="効果音"></button>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="search" id="searchBox" hidden>
+      <input id="q" type="search" placeholder="植物の名前で探す" aria-label="植物を検索" autocomplete="off">
+      <button class="round" id="qClose" aria-label="検索を閉じる"></button>
+    </div>
+    <ul class="plist" id="plist"></ul>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="main-h">
+      <button class="pill mback" id="mBack"></button>
+      <button class="pill" id="goGuides"></button>
+      <button class="pill" id="goAsk"></button>
+      <div id="cornerArt"></div>
+    </div>
+
+    <div class="empty" id="empty">
+      <div id="emptyArt"></div>
+      <h2>まずは植物を選びましょう</h2>
+      <p>自分で選ぶか、セットから始めましょう。</p>
+      <div class="chips" id="presets"></div>
+    </div>
+
+    <div id="plan" class="main" hidden>
+      <div class="row2">
+        <section class="card next" id="next" aria-label="次にやること"></section>
+        <section class="card cont" id="cont" aria-label="植える場所"></section>
+      </div>
+
+      <section class="card year" aria-labelledby="hYear">
+        <div class="card-h"><h2 id="hYear">あなたの1年</h2><button class="pill dark" id="playBtn"></button></div>
+        <div class="tl" id="tl"></div>
+        <div class="legend">
+          <span><i class="lf"></i>遅霜の目安</span>
+          <span><i style="background:var(--indoor)"></i>室内で育苗</span>
+          <span><i style="background:var(--grow)"></i>生育中</span>
+          <span><i style="background:linear-gradient(90deg,#c4502f,#e8b923)"></i>収穫・開花</span>
+        </div>
+      </section>
+
+      <section class="card bedv" aria-labelledby="bedTitle">
+        <div class="card-h"><h2 id="bedTitle"></h2><button class="pill" id="fillBtn"></button></div>
+        <div id="bed"></div>
+        <div class="bedleg">
+          <span><i style="border:1.5px dashed var(--muted)"></i>まだ／片付け済み</span>
+          <span><i style="background:var(--indoor)"></i>室内で育苗中</span>
+          <span><i style="background:var(--grow)"></i>生育中</span>
+          <span><i style="background:#c4502f"></i>収穫・開花</span>
+        </div>
+        <p class="cap" id="bedCap"></p>
+      </section>
+
+      <section class="card tasks" aria-labelledby="hTasks">
+        <div class="card-h"><h2 id="hTasks">やること</h2><button class="pill" id="icsAll"></button></div>
+        <ol id="tasks"></ol>
+        <button class="pill more" id="moreTasks" hidden></button>
+      </section>
+
+      <section id="guidesSec" aria-labelledby="hGuides">
+        <h2 class="sec-h" id="hGuides">ガイドとリスト</h2>
+        <div class="glinks">
+          <button class="glink" id="openGuide"></button>
+          <button class="glink" id="openShop"></button>
+          <button class="glink" id="copyPlan"></button>
+        </div>
+      </section>
+
+      <section class="card ask" id="askSec" aria-labelledby="hAsk">
+        <div class="ask-h"><span class="ask-ic" id="askIc"></span><h2 id="hAsk">Claudeに聞く</h2></div>
+        <p id="askNote">このページからは直接Claudeにつながりません。プランや質問をコピーして、Claudeのチャットに貼り付けてください。</p>
+        <div class="live" id="live" hidden>
+          <textarea id="askQ" placeholder="例：ベランダが西向きです。このプランで気をつけることは？" aria-label="Claudeへの質問"></textarea>
+          <div class="acts"><button class="btn primary" id="askGo"></button></div>
+          <div class="answer" id="answer" aria-live="polite" hidden></div>
+        </div>
+        <a class="rowb" id="copyOpen" href="https://claude.ai/new" target="_blank" rel="noopener"></a>
+        <ul class="prompts" id="prompts"></ul>
+      </section>
+
+      <p class="foot">栽培の時期は、種袋などでよく使われる地域区分（寒地・寒冷地・中間地・暖地・亜熱帯）ごとの一般的な目安です。品種やその年の天候、標高や日当たりで前後するので、種袋や苗のラベルもあわせて確認してください。昼の長さは県庁所在地の緯度から計算しています。地図：国土地理院「地球地図日本」をもとに作成。</p>
+    </div>
+  </main>
+
+  <div class="mbar"><button class="btn primary big" id="toPlan"></button></div>
+</section>
+
+<!-- 3. 植え付けガイド -->
+<section id="guide" class="screen" aria-label="植え付けガイド" hidden>
+  <div class="gwrap">
+    <div class="gtop">
+      <button class="pill" id="gBack"></button>
+      <div class="acts">
+        <button class="pill" id="gCopy"></button>
+        <button class="btn primary" id="gSave"></button>
+      </div>
+    </div>
+    <article class="doc" id="doc"></article>
+    <section class="libsec" aria-labelledby="hLib">
+      <h2 id="hLib">ライブラリ</h2>
+      <ul class="libl" id="libl"></ul>
+    </section>
+  </div>
+</section>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT" hidden>
+  <div class="sheet-c">
+    <div class="sheet-h"><h2 id="sheetT"></h2><button class="round" id="sheetX" aria-label="閉じる"></button></div>
+    <div id="sheetB"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastT"></span><button id="toastB" hidden></button></div>
+
+<script src="data.js"></script>
+<script src="map-data.js"></script>
+<script src="icons.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

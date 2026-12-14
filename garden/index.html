@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>みんなの水やりガーデン</title>
-<meta name="claude:search" content="A shared online garden game in real-time 3D: each visitor registers a name, gets their own wooden raised flower bed in a realistic park-like garden, and waters their flower once a day. Glossy water droplets stay on petals and leaves and slowly evaporate, flowers wilt if forgotten and eventually reach the end of their life so a new flower can be chosen, and a ticker shows everyone's watering streaks. The sun, sky, shadows and moon follow real Tokyo time. Each player designs a 3D human character (face, eyes, brows, mouth, hair, clothes, hats, glasses) and walks around the garden by tapping or with WASD keys; people who have the page open at the same moment see each other's characters walk, wave, bow and say short preset greetings in real time, and watering makes the character walk to its bed and pour. Similar to a daily watering, virtual plant or small social avatar game.">
+<meta name="claude:search" content="A shared online garden game in real-time 3D: each visitor registers a name, gets their own wooden raised flower bed in a realistic park-like garden, and waters their flower once a day. Glossy water droplets stay on petals and leaves and slowly evaporate, flowers wilt if forgotten and eventually reach the end of their life so a new flower can be chosen, and a ticker shows everyone's watering streaks. The sun, sky, shadows and moon follow real Tokyo time. Each player designs a 3D human character (face, eyes, brows, mouth, hair, clothes, hats, glasses) and walks around the garden by tapping or with WASD keys; people who have the page open at the same moment see each other's characters walk, wave and bow in real time, and talk in a free-text chat (also shown as speech bubbles over the characters; messages reach only the people present and are not stored), and watering makes the character walk to its bed and pour. Similar to a daily watering, virtual plant or small social avatar game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #f6b73c;outline-offse
 .ptag{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;transform-origin:50% 100%;will-change:transform}
 .ptag .nm{pointer-events:auto;border:0;background:rgba(18,28,22,.74);color:#fff;font-size:12px;font-weight:700;line-height:1.3;padding:2px 9px;border-radius:999px;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .ptag.me .nm{background:var(--water)}
-.ptag .bub{display:none;position:relative;background:#fff;color:#1d2a22;font-size:14px;font-weight:700;line-height:1.35;padding:6px 11px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.22);white-space:nowrap;max-width:240px}
+.ptag .bub{display:none;position:relative;background:#fff;color:#1d2a22;font-size:14px;font-weight:700;line-height:1.35;padding:6px 11px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.22);white-space:normal;overflow-wrap:anywhere;width:max-content;max-width:230px;text-align:left;scale:var(--bs,1);transform-origin:50% 100%;margin-bottom:2px}
 .ptag .bub::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 .ptag .bub.show{display:block;animation:bub .25s ease}
 @keyframes bub{from{transform:translateY(6px) scale(.9);opacity:0}}
@@ -156,9 +156,29 @@ button.chip{cursor:pointer}
 #emo button{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--panel);box-shadow:0 2px 8px rgba(20,40,30,.18);height:44px;padding:0 14px 0 10px;font-size:13px;font-weight:700;color:var(--ink)}
 #emo button svg{width:22px;height:22px;flex:none}
 #emo button.on{box-shadow:0 0 0 2px var(--water),0 2px 8px rgba(20,40,30,.18)}
-#phr{position:fixed;z-index:7;left:150px;top:50%;transform:translateY(-50%);padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(330px,calc(100vw - 80px))}
-#phr[hidden]{display:none}
-#phr button{border:0;background:var(--chip);border-radius:8px;padding:8px 10px;font-size:13px;font-weight:700;text-align:left;color:var(--ink)}
+#emo button{position:relative}
+#emo .badge{position:absolute;top:-4px;left:28px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--fire);color:#fff;font-size:11px;font-style:normal;font-weight:800;line-height:18px;text-align:center}
+#emo .badge:empty{display:none}
+#chat{position:fixed;z-index:7;left:150px;bottom:132px;width:min(360px,calc(100vw - 170px));height:min(440px,calc(100vh - 300px));min-height:240px;display:flex;flex-direction:column;padding:0;overflow:hidden}
+#chat[hidden]{display:none}
+#chat .ch{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line);flex:none}
+#chat .ch h2{margin:0;font-size:15px}
+#chat .ch small{flex:1;color:var(--mute);font-size:11px;font-weight:600;line-height:1.3}
+#chat .ch .ib{width:34px;height:34px;box-shadow:none;background:var(--chip);font-size:18px}
+#chat .log{flex:1;min-height:0;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:7px;font-size:14px;line-height:1.45;overscroll-behavior:contain}
+#chat .ln{overflow-wrap:anywhere}
+#chat .ln b{font-weight:800;margin-right:6px}
+#chat .ln.me b{color:var(--water)}
+#chat .ln time{color:var(--mute);font-size:11px;margin-left:6px;white-space:nowrap}
+#chat .ln.sys{color:var(--mute);font-size:12px}
+#chat .ln.old{opacity:.7}
+#chat .none{margin:auto 0;color:var(--mute);font-size:13px;text-align:center;line-height:1.6}
+#chat .qk{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 2px;scrollbar-width:none;flex:none}
+#chat .qk::-webkit-scrollbar{display:none}
+#chat .qk button{flex:none;border:0;background:var(--chip);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--ink)}
+#chat form{display:flex;gap:8px;padding:8px 12px 12px;flex:none}
+#chat input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--if);color:var(--ink)}
+#chat form .btn{padding:9px 16px}
 #maker{position:fixed;z-index:12;right:12px;top:12px;bottom:56px;width:390px;display:none;flex-direction:column;border-radius:14px;overflow:hidden}
 #maker.show{display:flex}
 #maker .mh{padding:14px 16px 6px}
@@ -181,7 +201,7 @@ button.chip{cursor:pointer}
 #maker .mf .ib{width:40px;height:40px;box-shadow:none;background:var(--chip)}
 #maker .mf>*{flex:none}
 #maker .mf .btn{padding:10px 14px}
-body.mk #hud,body.mk #zoom,body.mk #action,body.mk #hint,body.mk #emo,body.mk #phr{display:none!important}
+body.mk #hud,body.mk #zoom,body.mk #action,body.mk #hint,body.mk #emo,body.mk #chat{display:none!important}
 #maker input[type=text]{width:100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
 .tut .art.ppl{background:linear-gradient(#cfe3f1,#e9f1e2)}
 @media (max-width:640px){
@@ -204,7 +224,8 @@ body.mk #hud,body.mk #zoom,body.mk #action,body.mk #hint,body.mk #emo,body.mk #p
  #emo{top:118px;transform:none;flex-direction:row}
  #emo button{width:44px;padding:0;justify-content:center}
  #emo button span{display:none}
- #phr{left:12px;right:12px;width:auto;top:170px;transform:none}
+ #chat{left:0;right:0;bottom:var(--kb,0px);width:auto;height:min(58vh,430px);min-height:0;border-radius:14px 14px 0 0}
+ #emo .badge{left:26px}
  #maker{left:0;right:0;top:auto;bottom:0;width:auto;height:56vh;border-radius:14px 14px 0 0}
  #maker .mh{padding:10px 14px 2px}
  #maker .mh h2{font-size:18px}
@@ -247,7 +268,7 @@ body.mk #hud,body.mk #zoom,body.mk #action,body.mk #hint,body.mk #emo,body.mk #p
 </div>
 <div id="hint" class="panel"></div>
 <nav id="emo" aria-label="キャラクターの動き" hidden></nav>
-<div id="phr" class="panel" hidden></div>
+<section id="chat" class="panel" aria-label="チャット" hidden></section>
 <section id="maker" class="panel" aria-label="キャラクターをつくる"></section>
 
 <div id="action" class="panel" hidden></div>
@@ -2303,7 +2324,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, lay.rgb * (0.7 + 0.6 * gdt.r), lay.a);`
         _q.set(P.pos.x, (1.8 + (P.rig.body.position.y || 0)) * P.rig.hs, P.pos.z);
         const d = cp.distanceTo(_q); _q.project(camera);
         const sx = (_q.x + 1) / 2 * w, sy = (1 - _q.y) / 2 * h;
-        if (_q.z < 1 && d < 45 && sx > -100 && sx < w + 100 && sy > -60 && sy < h + 80) { const s = clamp(5 / d, .6, 1.1); tf = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%) scale(${s.toFixed(3)})`; P.tag.style.zIndex = String(1000 - Math.round(d * 10)); }
+        if (_q.z < 1 && d < 45 && sx > -100 && sx < w + 100 && sy > -60 && sy < h + 80) { const s = clamp(5 / d, .6, 1.1); tf = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) translate(-50%,-100%) scale(${s.toFixed(3)})`; P.tag.style.zIndex = String(1000 - Math.round(d * 10)); const bs = clamp(.88 / s, 1, 1.45).toFixed(2); if (bs !== P.bs) { P.bs = bs; P.tag.style.setProperty('--bs', bs); } }
       }
       if (tf !== P.lastTf) { P.tag.style.transform = tf; P.lastTf = tf; }
     }
@@ -2624,7 +2645,7 @@ const TUT = [
   ['毎日1回、水をあげよう', '「水をあげる」を押すと、じょうろで花に水がかかります。花びらや葉についた水滴は数時間かけて一粒ずつ小さくなって乾き、土の色も少しずつ元にもどります。日付は日本時間の0時で切り替わります。', 'water'],
   ['水やりを忘れると…', '最後の水やりから24時間でしおれはじめ、48時間で枯れてしまいます。毎日水をあげれば枯れません。', 'thirst'],
   ['花にも寿命があります', '毎日水をあげても、花は種類ごとの寿命（約6〜14日）がくると枯れます。そうしたら、また好きな花を選んで植えましょう。育てた花は記録に残ります。', 'life'],
-  ['キャラクターで会いにいこう', '地面をタップ（クリック）すると、あなたのキャラクターがそこまで歩きます。パソコンならWASDキーや矢印キーでも歩けます。同じ時間にこの庭を開いている人のキャラクターも、リアルタイムで歩いているのが見えます。ボタンで手をふったり、おじぎをしたり、ひとことあいさつもできます。', 'people'],
+  ['キャラクターで会いにいこう', '地面をタップ（クリック）すると、あなたのキャラクターがそこまで歩きます。パソコンならWASDキーや矢印キーでも歩けます。同じ時間にこの庭を開いている人のキャラクターも、リアルタイムで歩いているのが見えます。ボタンで手をふったり、おじぎをしたりできます。「チャット」では自由に文字を打って話せて、言葉はキャラクターの頭の上にふきだしで出ます。', 'people'],
   ['みんなとつながる庭', 'あなたの水やりは、ほかの人の画面にもじょうろと水滴で映ります。何日連続で水をあげたかは下の速報に流れます。太陽・影・月は東京の日の出と日の入りに合わせて動きます。', 'sky'],
 ];
 function tutArt(k) {
@@ -2679,7 +2700,7 @@ function openMaker(first, after) {
   if (!G) { if (after) after(); return; }
   const cur = myAv();
   MK = { av: Object.assign({}, cur || Object.assign(randAv(), { bd: 0, ht: 0, gl: 0, ck: 0 })), orig: cur, first: !!first, after, tab: 0, needName: !me() };
-  closeSheet(); $('#phr').hidden = true; hint(false);
+  closeSheet(); toggleChat(false); hint(false);
   spawnMe(MK.av);
   $('#maker').classList.add('show'); document.body.classList.add('mk');
   renderMaker();
@@ -2738,15 +2759,70 @@ const EMO_ICON = {
 };
 function renderEmo() {
   const e = $('#emo'), on = !!(G && G.ppl.has('me')) && !MK;
-  e.hidden = !on; if (!on) { $('#phr').hidden = true; return; }
+  e.hidden = !on; if (!on) { toggleChat(false); return; }
   if (e.dataset.built) return; e.dataset.built = 1;
-  e.innerHTML = EMO.map(([k, l], i) => `<button data-e="${i}" aria-label="${l}" title="${l}">${EMO_ICON[k]}<span>${l}</span></button>`).join('') + `<button id="emosay" aria-label="ひとこと" title="ひとこと" aria-expanded="false">${EMO_ICON.say}<span>ひとこと</span></button><button id="emochara" aria-label="キャラを変える" title="キャラを変える">${EMO_ICON.chara}<span>キャラ</span></button>`;
+  e.innerHTML = EMO.map(([k, l], i) => `<button data-e="${i}" aria-label="${l}" title="${l}">${EMO_ICON[k]}<span>${l}</span></button>`).join('') + `<button id="emochat" aria-label="チャット" title="チャット" aria-expanded="false">${EMO_ICON.say}<span>チャット</span><i class="badge"></i></button><button id="emochara" aria-label="キャラを変える" title="キャラを変える">${EMO_ICON.chara}<span>キャラ</span></button>`;
   e.querySelectorAll('[data-e]').forEach(b => b.onclick = () => doEmote(+b.dataset.e));
-  $('#emosay').onclick = () => { const ph = $('#phr'); ph.hidden = !ph.hidden; $('#emosay').classList.toggle('on', !ph.hidden); $('#emosay').setAttribute('aria-expanded', String(!ph.hidden)); };
+  $('#emochat').onclick = () => toggleChat(!CHAT.open);
   $('#emochara').onclick = () => openMaker(false);
-  $('#phr').innerHTML = PHR.map((t, i) => `<button data-p="${i}">${esc(t)}</button>`).join('');
-  $('#phr').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { doSay(+b.dataset.p); $('#phr').hidden = true; $('#emosay').classList.remove('on'); $('#emosay').setAttribute('aria-expanded', 'false'); });
+  chatBadge();
 }
+/* ---------- chat (people here right now; nothing is stored) ---------- */
+const CHAT = { open: false, lines: [], unread: 0, last: 0, n: 0, compEnd: 0 };
+const hhmm = t => { const j = jst(t); return `${j.h}:${String(j.mi).padStart(2, '0')}`; };
+function chatBadge() {
+  const b = $('#emochat'); if (!b) return;
+  b.querySelector('.badge').textContent = CHAT.unread ? (CHAT.unread > 9 ? '9+' : String(CHAT.unread)) : '';
+  b.setAttribute('aria-label', CHAT.unread ? `チャット（未読${CHAT.unread}件）` : 'チャット');
+}
+function chatStatus() {
+  const st = $('#chst'); if (!st) return;
+  const n = S.room ? S.room.peers().filter(x => x.kind === 'viewer' && !x.isMe).length : 0;
+  st.textContent = !S.room ? 'この表示ではほかの人とつながっていません（自分のふきだしだけ出ます）' : !S.room.connected() ? '接続しています…' : n ? `いま庭にいる${n}人に届きます・保存はされません` : 'いまは誰もいません・保存はされません';
+}
+function buildChat() {
+  const c = $('#chat'); if (c.dataset.built) return; c.dataset.built = 1;
+  c.innerHTML = `<div class="ch"><h2>チャット</h2><small id="chst"></small><button class="ib" id="chx" aria-label="チャットを閉じる">×</button></div>
+<div class="log" id="chlog" role="log" aria-live="polite"></div>
+<div class="qk">${PHR.map((t, i) => `<button type="button" data-p="${i}">${esc(t)}</button>`).join('')}</div>
+<form id="chf" autocomplete="off"><input id="chin" type="text" maxlength="80" placeholder="メッセージを入力（80文字まで）" enterkeyhint="send" aria-label="メッセージ"><button class="btn" type="submit">送信</button></form>`;
+  $('#chx').onclick = () => toggleChat(false);
+  c.querySelectorAll('[data-p]').forEach(b => b.onclick = () => sendChat(PHR[+b.dataset.p]));
+  const inp = $('#chin');
+  inp.addEventListener('compositionend', () => { CHAT.compEnd = performance.now(); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229 || performance.now() - CHAT.compEnd < 60)) e.preventDefault(); if (e.key === 'Escape') { e.stopPropagation(); toggleChat(false); } });
+  $('#chf').onsubmit = e => { e.preventDefault(); if (sendChat(inp.value)) inp.value = ''; };
+  renderChatLog();
+}
+function renderChatLog() {
+  const L = $('#chlog'); if (!L) return;
+  L.textContent = '';
+  if (!CHAT.lines.length) { const d = document.createElement('div'); d.className = 'none'; d.textContent = '同じ時間に庭にいる人と話せます。\n送った言葉はキャラクターの頭の上にも出ます。'; d.style.whiteSpace = 'pre-line'; L.append(d); return; }
+  for (const l of CHAT.lines) L.append(chatEl(l));
+  L.scrollTop = L.scrollHeight;
+}
+function chatEl(l) {
+  const d = document.createElement('div'); d.className = 'ln' + (l.me ? ' me' : '') + (l.sys ? ' sys' : '') + (l.old ? ' old' : '');
+  if (!l.sys) { const b = document.createElement('b'); b.textContent = l.name; d.append(b); }
+  d.append(document.createTextNode(l.text));
+  const tm = document.createElement('time'); tm.textContent = (l.old ? '少し前 ' : '') + hhmm(l.t); d.append(tm);
+  return d;
+}
+function addChatLine(l) {
+  l.t = l.t || now(); CHAT.lines.push(l); if (CHAT.lines.length > 120) CHAT.lines.splice(0, CHAT.lines.length - 120);
+  const L = $('#chlog');
+  if (L) { const atEnd = L.scrollHeight - L.scrollTop - L.clientHeight < 40; if (L.querySelector('.none')) L.textContent = ''; L.append(chatEl(l)); while (L.children.length > 120) L.firstChild.remove(); if (atEnd || l.me) L.scrollTop = L.scrollHeight; }
+  if (!CHAT.open && !l.me && !l.sys) { CHAT.unread++; chatBadge(); }
+}
+function toggleChat(on) {
+  const c = $('#chat'); if (!c) return;
+  on = !!on && !!(G && G.ppl.has('me')) && !MK;
+  if (on) { buildChat(); chatStatus(); CHAT.unread = 0; chatBadge(); closeSheet(); hint(false); }
+  CHAT.open = on; c.hidden = !on;
+  const b = $('#emochat'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-expanded', String(on)); }
+  if (on) { const L = $('#chlog'); L.scrollTop = L.scrollHeight; if (!MOBILE) $('#chin').focus({ preventScroll: true }); }
+}
+if (window.visualViewport) { const vv = visualViewport, kb = () => document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) + 'px'); vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
 
 /* =====================================================================
    data, actions, boot
@@ -2881,14 +2957,14 @@ async function boot() {
     else if (changed) afterData();
   }, () => { clearTimeout(timer); setNote('庭のデータを読み込めませんでした。ページを開き直してください。'); if (first) { first = false; afterLoad(); } });
   c.use('room').then(room => {
-    if (!room) return; S.room = room;
+    if (!room) return; S.room = room; roomAt = now();
     room.onPeers(ch => {
       S.online = new Set(ch.peers.filter(x => x.kind === 'viewer').map(x => x.by).filter(Boolean)); const n = ch.peers.filter(x => x.kind === 'viewer' && !(x.isMe && !x.sameTab)).length; const o = $('#online'); o.classList.toggle('show', n > 0); o.querySelector('span').textContent = `いまオンライン ${n}人`;
       for (const x of ch.left) dropPeer(x.peer);
       for (const x of ch.joined.concat(ch.updated)) syncPeer(x);
-      if (G) G.labelContent();
+      if (G) G.labelContent(); if (CHAT.open) chatStatus();
     }, () => { });
-    room.onConnection(c => { if (c) sendPres(true); }, () => { });
+    room.onConnection(c => { if (c) sendPres(true); if (CHAT.open) chatStatus(); }, () => { });
     sendPres(true);
     room.on('water', m => { if (m.sameTab || !m.by || !S.plots.has(m.by)) return; if (!(fxSeen.get(m.by) > now() - 6e4)) waterFx(m.by); }, () => { });
   }).catch(() => { });
@@ -2912,9 +2988,22 @@ function sendPres(full, extra) {
   S.room.presence(Object.assign(patch, extra || {})).catch(() => { });
 }
 function doEmote(i) { if (!G || !G.ppl.has('me') || G.ppl.busy) return; G.ppl.act('me', EMO[i][0]); presN.e++; sendPres(false, { e: [i, presN.e] }); }
-function doSay(i) { if (!G || !G.ppl.has('me')) return; G.ppl.say('me', PHR[i]); presN.s++; sendPres(false, { s: [i, presN.s] }); }
+/* free text: control, bidi and invisible characters out (emoji joiners and variation selectors stay), spaces folded, 80 chars */
+const CHATBAD = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180e\u200b\u200c\u200e\u200f\u2028-\u202e\u2060-\u206f\u3164\ufeff\uffa0\ufff0-\ufffb\ue000-\uf8ff]/g;
+const chatClean = t => [...String(t).replace(CHATBAD, '').replace(/\s+/g, ' ').trim()].slice(0, 80).join('');
+function sendChat(raw) {
+  if (!G || !G.ppl.has('me')) return false;
+  const text = chatClean(raw); if (!text) return false;
+  if (now() - CHAT.last < 900) { toast('少し待ってから送ってください'); return false; }
+  CHAT.last = now(); CHAT.n++;
+  G.ppl.say('me', text);
+  const p = me(), l = lsMe.get();
+  addChatLine({ me: true, name: p ? p.name : (l && l.name) || 'あなた', text });
+  if (S.room) S.room.presence({ c: [text, CHAT.n, now()] }).catch(e => { toast(e && e.code === 'invalid_argument' ? '送れない文字が含まれていました' : 'メッセージを送れませんでした'); });
+  return true;
+}
 /* ---------- people: others (room presence; untrusted, validated) ---------- */
-const peerSeen = new Map();
+const peerSeen = new Map(); let roomAt = 0;
 const okNum = v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 400;
 function syncPeer(x) {
   if (!G || !x || x.isMe || x.kind !== 'viewer') return;
@@ -2929,18 +3018,24 @@ function syncPeer(x) {
   if (!known ? (tx !== ps.x || tz !== ps.z) : (tx !== last.tx || tz !== last.tz || ps.x !== last.x || ps.z !== last.z)) G.ppl.moveTo(id, ps.x, ps.z, tx, tz);
   const e = Array.isArray(ps.e) && Number.isInteger(ps.e[0]) && EMO[ps.e[0]] ? ps.e : null, sy = Array.isArray(ps.s) && Number.isInteger(ps.s[0]) && PHR[ps.s[0]] != null ? ps.s : null;
   if (known && e && e[1] !== last.en) G.ppl.act(id, EMO[e[0]][0]);
-  if (known && sy && sy[1] !== last.sn) G.ppl.say(id, PHR[sy[0]]);
-  peerSeen.set(id, { tx, tz, x: ps.x, z: ps.z, en: e ? e[1] : last.en, sn: sy ? sy[1] : last.sn });
+  if (known && sy && sy[1] !== last.sn) { G.ppl.say(id, PHR[sy[0]]); addChatLine({ name: nm, text: PHR[sy[0]] }); }
+  const cc = Array.isArray(ps.c) && typeof ps.c[0] === 'string' && Number.isInteger(ps.c[1]) ? ps.c : null, ct = cc ? chatClean(cc[0]) : '';
+  if (cc && ct && cc[1] !== last.cn) {
+    if (known) { G.ppl.say(id, ct); addChatLine({ name: nm, text: ct }); }
+    else if (typeof cc[2] === 'number' && Math.abs(now() - cc[2]) < 18e4) addChatLine({ name: nm, text: ct, old: true, t: Math.min(now(), cc[2]) });
+  }
+  if (!known && now() - roomAt > 4000) addChatLine({ sys: true, text: `${nm}さんが庭に来ました` });
+  peerSeen.set(id, { tx, tz, x: ps.x, z: ps.z, en: e ? e[1] : last.en, sn: sy ? sy[1] : last.sn, cn: cc ? cc[1] : last.cn, nm });
 }
-function dropPeer(peer) { const id = 'p:' + peer; peerSeen.delete(id); if (G) G.ppl.remove(id); }
+function dropPeer(peer) { const id = 'p:' + peer, l = peerSeen.get(id); if (l && l.nm && G && G.ppl.has(id)) addChatLine({ sys: true, text: `${l.nm}さんが庭を出ました` }); peerSeen.delete(id); if (G) G.ppl.remove(id); }
 function syncPeers() { if (S.room && G) for (const x of S.room.peers()) if (!x.isMe && x.kind === 'viewer' && (x.presence || {}).g === 1) { const id = 'p:' + x.peer; if (!G.ppl.has(id)) continue; const plot = x.by ? S.plots.get(x.by) : null; if (plot) G.ppl.upsert(id, { av: plot.av || undefined, name: plot.name, pid: x.by }); } }
-if (window.__TEST) window.__P = { syncPeer, dropPeer, sendPres, doEmote, doSay, spawnMe, openMaker, closeMaker, peerSeen };
+if (window.__TEST) window.__P = { syncPeer, dropPeer, sendPres, doEmote, sendChat, spawnMe, openMaker, closeMaker, peerSeen, CHAT };
 $('#help').onclick = () => openTutorial();
 $('#zall').onclick = () => fitAll();
 $('#zme').onclick = () => focusMine();
 $('#sun').onclick = () => { if (G) { G.lookSun(); toast('太陽（夜は月）の方向を向きました'); } };
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' && S.loaded && me()) closeModal(); });
-addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#modal').classList.contains('show') && me()) closeModal(); else if (MK && !MK.first) closeMaker(false); else if (!$('#phr').hidden) $('#phr').hidden = true; else if (S.sel) closeSheet(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#modal').classList.contains('show') && me()) closeModal(); else if (MK && !MK.first) closeMaker(false); else if (CHAT.open) toggleChat(false); else if (S.sel) closeSheet(); } });
 setInterval(() => { applyHud(); if (G) { G.updatePlots(); G.labelContent(); } else renderNoGL(); renderMine(); renderAction(); renderTicker(); if (S.sel && !$('#sheet').contains(document.activeElement)) renderSheet(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { applyHud(); if (G) G.setTime(now()); afterData(); } });
 boot();

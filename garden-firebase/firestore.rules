@@ -1,0 +1,24 @@
+rules_version = '2';
+// みんなの水やりガーデン: one document per player in /plots, keyed by their Firebase Auth uid.
+// Signed-in players can read every plot; each player can only create, change or delete their own.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function okPlot(d) {
+      return d.keys().hasOnly(['name', 'joined', 'flower', 'water', 'days', 'total', 'best', 'past', 'av'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 16
+        && (!('joined' in d) || d.joined is number)
+        && (!('water' in d) || d.water is number)
+        && (!('total' in d) || (d.total is number && d.total >= 0 && d.total <= 100000))
+        && (!('best' in d) || (d.best is number && d.best >= 0 && d.best <= 100000))
+        && (!('flower' in d) || d.flower == null || (d.flower is map && d.flower.size() <= 4))
+        && (!('days' in d) || (d.days is list && d.days.size() <= 400))
+        && (!('past' in d) || (d.past is list && d.past.size() <= 60))
+        && (!('av' in d) || d.av == null || (d.av is map && d.av.size() <= 32));
+    }
+    match /plots/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid && okPlot(request.resource.data);
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

@@ -1,0 +1,44 @@
+# Publishes garden-firebase/ (the shared watering garden) to Firebase Hosting, with its Firestore and
+# Realtime Database security rules. Needs the repository secret FIREBASE_SERVICE_ACCOUNT: the JSON key of a
+# service account of the Firebase project (see garden-firebase/SETUP.md). Without it the job only says so.
+name: Deploy garden to Firebase
+on:
+  push:
+    branches: [claude/cool-fermi-1f7idz, main, master]
+    paths: ['garden-firebase/**', '.github/workflows/deploy-garden.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-garden
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - name: Secret not set yet
+        if: env.SA == ''
+        run: echo "::notice::FIREBASE_SERVICE_ACCOUNT is not set, so nothing was deployed. See garden-firebase/SETUP.md."
+      - uses: actions/checkout@v4
+        if: env.SA != ''
+      - uses: actions/setup-node@v4
+        if: env.SA != ''
+        with:
+          node-version: 22
+      - name: Deploy hosting and security rules
+        if: env.SA != ''
+        working-directory: garden-firebase
+        run: |
+          umask 077
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          PROJECT=$(node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS,'utf8')).project_id||'')")
+          if [ -z "$PROJECT" ]; then echo "::error::The secret is not a service account JSON key (no project_id)."; exit 1; fi
+          echo "Deploying to Firebase project $PROJECT"
+          npx --yes firebase-tools@15.39.0 deploy --only hosting,firestore:rules,database --project "$PROJECT" --non-interactive
+          echo "::notice::Garden is live at https://$PROJECT.web.app"
+      - name: Remove key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

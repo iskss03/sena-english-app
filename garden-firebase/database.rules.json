@@ -1,0 +1,28 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "ps": {
+      ".read": "auth != null",
+      "$peer": {
+        ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || newData.child('by').val() === auth.uid)",
+        ".validate": "$peer.matches(/^[a-z0-9]{8,32}$/) && newData.hasChildren(['by', 'j', 't'])",
+        "by": { ".validate": "newData.isString()" },
+        "j": { ".validate": "newData.isString() && newData.val().length <= 4000" },
+        "t": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    "pm": {
+      ".read": "auth != null",
+      "$peer": {
+        ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid) && (!newData.exists() || newData.child('by').val() === auth.uid)",
+        ".validate": "$peer.matches(/^[a-z0-9]{8,32}$/) && newData.hasChildren(['by', 'j', 't'])",
+        "by": { ".validate": "newData.isString()" },
+        "j": { ".validate": "newData.isString() && newData.val().length <= 400" },
+        "t": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

@@ -3011,7 +3011,9 @@ function syncPeer(x) {
   if (ps.g !== 1 || !okNum(ps.x) || !okNum(ps.z)) return;
   const plot = x.by ? S.plots.get(x.by) : null;
   const av = (plot && plot.av) || cleanAv(ps.av) || randAv(hash(x.peer));
-  const nm = plot ? plot.name : ((typeof ps.nm === 'string' ? ps.nm.replace(BADCH, '').trim().slice(0, 12) : '') || 'ゲスト') + (x.guest ? '（ゲスト）' : '');
+  const pnm = typeof ps.nm === 'string' ? ps.nm.replace(BADCH, '').trim().slice(0, 12) : '';
+  const anon = !plot && !pnm;
+  const nm = plot ? plot.name : (pnm || 'ゲスト') + (x.guest ? '（ゲスト）' : '');
   const tx = okNum(ps.tx) ? ps.tx : ps.x, tz = okNum(ps.tz) ? ps.tz : ps.z;
   const known = G.ppl.has(id), last = peerSeen.get(id) || {};
   G.ppl.upsert(id, { av, name: nm, pid: plot ? x.by : null, x: ps.x, z: ps.z });
@@ -3024,8 +3026,8 @@ function syncPeer(x) {
     if (known) { G.ppl.say(id, ct); addChatLine({ name: nm, text: ct }); }
     else if (typeof cc[2] === 'number' && Math.abs(now() - cc[2]) < 18e4) addChatLine({ name: nm, text: ct, old: true, t: Math.min(now(), cc[2]) });
   }
-  if (!known && now() - roomAt > 4000) addChatLine({ sys: true, text: `${nm}さんが庭に来ました` });
-  peerSeen.set(id, { tx, tz, x: ps.x, z: ps.z, en: e ? e[1] : last.en, sn: sy ? sy[1] : last.sn, cn: cc ? cc[1] : last.cn, nm });
+  if (!known && now() - roomAt > 4000) addChatLine({ sys: true, text: anon ? '新しい人が庭に来ました' : `${nm}さんが庭に来ました` });
+  peerSeen.set(id, { tx, tz, x: ps.x, z: ps.z, en: e ? e[1] : last.en, sn: sy ? sy[1] : last.sn, cn: cc ? cc[1] : last.cn, nm: anon ? '' : nm });
 }
 function dropPeer(peer) { const id = 'p:' + peer, l = peerSeen.get(id); if (l && l.nm && G && G.ppl.has(id)) addChatLine({ sys: true, text: `${l.nm}さんが庭を出ました` }); peerSeen.delete(id); if (G) G.ppl.remove(id); }
 function syncPeers() { if (S.room && G) for (const x of S.room.peers()) if (!x.isMe && x.kind === 'viewer' && (x.presence || {}).g === 1) { const id = 'p:' + x.peer; if (!G.ppl.has(id)) continue; const plot = x.by ? S.plots.get(x.by) : null; if (plot) G.ppl.upsert(id, { av: plot.av || undefined, name: plot.name, pid: x.by }); } }

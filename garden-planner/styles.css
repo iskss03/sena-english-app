@@ -381,3 +381,16 @@ h1,h2,h3{margin:0;font-weight:600;font-feature-settings:"palt"}
   .gwrap{background:none;padding:0}
   .doc{box-shadow:none;padding:0}
 }
+
+/* 地域で絞り込み・Claudeで調べる */
+.tag.soft{background:light-dark(#efede6,#2e342f);color:var(--muted)}
+.prow.ng{opacity:.62}
+.round:disabled{opacity:.35;cursor:not-allowed}
+.hidnote{padding:14px 12px 18px;font-size:13px;color:var(--muted);text-align:center;line-height:1.6}
+.ailook{margin:8px 10px 14px;padding:14px;border-radius:14px;background:light-dark(#f3f1ea,#2a302b);display:grid;gap:10px;justify-items:start;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.ailook p{margin:0}
+.ailook .pill{font-weight:600}
+.when.zn{color:var(--muted)}
+.bar.cont-l{border-top-left-radius:0;border-bottom-left-radius:0}
+.bar.cont-r{border-top-right-radius:0;border-bottom-right-radius:0}
+.bar .s-per{opacity:.45}

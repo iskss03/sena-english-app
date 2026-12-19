@@ -5,7 +5,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const PL = Object.fromEntries(D.PLANTS.map(p => [p.id, p]));
 const PF = Object.fromEntries(D.PREFS.map(p => [p.id, p]));
-const SHORT = { tomato: 'トマト', piman: 'ピーマン', nasu: 'ナス', kyuri: 'キュウリ', lettuce: 'レタス', carrot: 'ニンジン', edamame: 'エダマメ', potato: 'ジャガイモ', ingen: 'インゲン', goya: 'ゴーヤ', radish: 'ラディッシュ', zucchini: 'ズッキーニ', satsuma: 'サツマイモ', spinach: 'ホウレンソウ', basil: 'バジル', shiso: '大葉', pakuchi: 'パクチー', parsley: 'パセリ', mint: 'ミント', rosemary: 'ローズマリー', negi: '小ネギ', mitsuba: 'ミツバ', himawari: 'ヒマワリ', marigold: 'マリーゴールド', cosmos: 'コスモス', zinnia: 'ジニア', asagao: 'アサガオ', nasturtium: 'ナスタチウム' };
+const SHORT = { tomato: 'トマト', piman: 'ピーマン', nasu: 'ナス', kyuri: 'キュウリ', lettuce: 'レタス', carrot: 'ニンジン', edamame: 'エダマメ', potato: 'ジャガイモ', ingen: 'インゲン', goya: 'ゴーヤ', radish: 'ラディッシュ', zucchini: 'ズッキーニ', satsuma: 'サツマイモ', spinach: 'ホウレンソウ', basil: 'バジル', shiso: '大葉', pakuchi: 'パクチー', parsley: 'パセリ', mint: 'ミント', rosemary: 'ローズマリー', negi: '小ネギ', mitsuba: 'ミツバ', himawari: 'ヒマワリ', marigold: 'マリーゴールド', cosmos: 'コスモス', zinnia: 'ジニア', asagao: 'アサガオ', nasturtium: 'ナスタチウム', okra: 'オクラ', corn: 'トウモロコシ', kabocha: 'カボチャ', rakkasei: 'ラッカセイ', komatsuna: 'コマツナ', mizuna: 'ミズナ', kabu: '小カブ', broccoli: 'ブロッコリー', ichigo: 'イチゴ', suika: 'スイカ', melon: 'メロン', blueberry: 'ブルーベリー', raspberry: 'ラズベリー', hozuki: 'ホオズキ', lavender: 'ラベンダー', thyme: 'タイム', chamomile: 'カモミール', nira: 'ニラ', nichinichi: 'ニチニチソウ', petunia: 'ペチュニア', viola: 'ビオラ', dahlia: 'ダリア' };
 const KEY = 'gp-ja-v1';
 const MQ = matchMedia('(max-width:860px)');
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
@@ -59,8 +59,12 @@ const fmtH = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}�
 /* ---------- 栽培スケジュール ---------- */
 const mode = p => (p.start === 'indoor' && S.nursery[p.id]) ? 'nursery' : p.start;
 function sched(p) {
-  const F = frost(), P = add(F, p.plant), m = mode(p), fl = fall();
-  const sow = m === 'indoor' ? add(P, -p.weeks * 7) : null;
+  const F = frost(), m = mode(p), fl = fall();
+  let P = add(F, p.plant);
+  const J = new Date(YEAR, 0, 1);
+  if (P < add(J, 9)) P = add(J, 9);
+  let sow = m === 'indoor' ? add(P, -p.weeks * 7) : null;
+  if (sow && sow < add(J, 2)) sow = add(J, 2);
   let h0 = add(P, p.grow), h1 = add(h0, p.window), short = false;
   if (p.plant >= 0 && fl) {
     if (h1 > fl) h1 = fl;
@@ -79,6 +83,7 @@ function status(p, d) {
   return 'done';
 }
 const sel = () => D.PLANTS.filter(p => (S.plants[p.id] || 0) > 0);
+const isCrop = p => p.cat === 'veg' || p.cat === 'leaf' || p.cat === 'fruit';
 const total = () => sel().reduce((a, p) => a + S.plants[p.id], 0);
 
 /* ---------- 置き場所と容量 ---------- */
@@ -106,6 +111,7 @@ function fit(p) {
   let ok = p.good.includes(t);
   if (t === 'window' && !p.win) { ok = false; notes.push('窓辺には不向き'); }
   if (t === 'pots' && S.dims.pots.go < p.pot) { ok = false; notes.push(`${p.pot}号以上の鉢向き`); }
+  if (p.avoid && p.avoid.includes(zoneId())) { ok = false; notes.push('この地域では育てにくい'); }
   if (sched(p).short) { ok = false; notes.push('この地域では時期が短め'); }
   return { ok, notes };
 }
@@ -351,6 +357,8 @@ function renderSide() {
   for (const p of sel()) counts[p.cat] = (counts[p.cat] || 0) + 1;
   $('#tabs').innerHTML = D.CATS.map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${!query && S.tab === k}">${n}${counts[k] ? `<span class="cnt">${counts[k]}</span>` : ''}</button>`).join('') +
     `<button class="sbtn" id="sBtn" aria-label="植物を検索">${I('search')}</button>`;
+  const on = $('#tabs [aria-selected=true]');
+  if (on) { const tb = $('#tabs'); if (on.offsetLeft + on.offsetWidth > tb.scrollLeft + tb.clientWidth - 52 || on.offsetLeft < tb.scrollLeft) tb.scrollLeft = on.offsetLeft - 10; }
   renderList();
 }
 const kata = s => s.replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
@@ -410,11 +418,13 @@ function tasks() {
     } else if (s.m === 'nursery' || s.m === 'seedling') {
       out.push({ key: p.id + ':buy', date: add(s.P, -7), text: `${nm}の苗を買う${n > 1 ? `（${n}株）` : ''}`, sub: '葉の色が濃く、茎ががっしりした苗を選びます。', p });
       out.push({ key: p.id + ':plant', date: s.P, text: `${nm}の苗を植え付ける`, sub: sup, p });
-    } else if (s.m === 'tuber') out.push({ key: p.id + ':plant', date: s.P, text: `${nm}の種イモを植え付ける`, sub: '大きいイモは切り分け、切り口を乾かしてから植えます。', p });
+    } else if (s.m === 'tuber') out.push(p.bulb
+      ? { key: p.id + ':plant', date: s.P, text: `${nm}の球根を植え付ける`, sub: '芽が出る部分を上に向けて植えます。' + sup, p }
+      : { key: p.id + ':plant', date: s.P, text: `${nm}の種イモを植え付ける`, sub: '大きいイモは切り分け、切り口を乾かしてから植えます。', p });
     else out.push({ key: p.id + ':plant', date: s.P, text: `${nm}の種をまく`, sub: sup || '芽が出るまでは土を乾かさないようにします。', p });
-    if (p.cat === 'veg' && p.grow >= 45) out.push({ key: p.id + ':feed', date: add(s.P, 21), text: `${nm}に追肥する`, sub: '株のまわりに肥料をまき、軽く土と混ぜます。', p });
+    if (isCrop(p) && p.grow >= 45) out.push({ key: p.id + ':feed', date: add(s.P, 21), text: `${nm}に追肥する`, sub: '株のまわりに肥料をまき、軽く土と混ぜます。', p });
     out.push({ key: p.id + ':h0', date: s.h0, text: isF ? `${nm}が咲きはじめる` : `${nm}の収穫がはじまる`, sub: '', p });
-    if (p.cat === 'veg') out.push({ key: p.id + ':h1', date: s.h1, text: `${nm}の収穫を終えて片付ける`, sub: '', p });
+    if (isCrop(p) && !p.perennial) out.push({ key: p.id + ':h1', date: s.h1, text: `${nm}の収穫を終えて片付ける`, sub: '', p });
   }
   return out.sort((a, b) => a.date - b.date);
 }
@@ -592,7 +602,7 @@ function updateBed(d) {
 function fillBed() {
   const before = { ...S.plants };
   let cands = sel().filter(p => fit(p).ok);
-  if (!cands.length) cands = D.PRESETS[5].plants.map(id => PL[id]).filter(p => fit(p).ok);
+  if (!cands.length) cands = (D.PRESETS.find(x => x.name === 'はじめての菜園') || D.PRESETS[0]).plants.map(id => PL[id]).filter(p => fit(p).ok);
   if (!cands.length) cands = D.PLANTS.filter(p => fit(p).ok).slice(0, 4);
   const c = cap();
   let added = 0, guard = 0, progress = true;
@@ -657,6 +667,7 @@ function shopItems() {
   const items = [], ps = sel(), t = S.ctype, d = S.dims[t];
   const g1 = ps.map(p => {
     const n = S.plants[p.id], m = mode(p);
+    if (m === 'tuber' && p.bulb) return [p.id, `${p.name}の球根`, `${n}球`];
     if (m === 'tuber') return [p.id, '種イモ', `${n}片分（中くらいのイモなら約${Math.max(1, Math.ceil(n / 2))}個を半分に切って使う）`];
     if (p.id === 'satsuma') return [p.id, 'サツマイモの苗（さし穂）', `${n}本`];
     if (m === 'nursery' || m === 'seedling') return [p.id, `${p.name}の苗`, `${n}株`];
@@ -675,7 +686,8 @@ function shopItems() {
     g2.push(['compost', '堆肥', `約${(a * 2).toFixed(1)}kg（1㎡あたり2kgが目安）`], ['lime', '苦土石灰', `約${Math.round(a * 100)}g（1㎡あたり100gが目安）`], ['fert', '元肥（化成肥料など）', `約${Math.round(a * 100)}g（1㎡あたり100gが目安）`]);
     if (t === 'bed') g2.push(['soil', '足し土用の培養土', '土が減っていたら']);
   }
-  if (ps.some(p => p.cat === 'veg')) g2.push(['top', '追肥用の肥料', '1袋']);
+  if (ps.some(isCrop)) g2.push(['top', '追肥用の肥料', '1袋']);
+  if (ps.some(p => p.id === 'blueberry')) g2.push(['bbsoil', 'ブルーベリー用の土（酸性）', '植え付ける分。ブルーベリーのまわりには石灰をまかない']);
   items.push(['土・肥料', g2]);
   const g3 = [];
   const tall = ps.filter(p => p.support === 'tall').reduce((a, p) => a + S.plants[p.id], 0);
@@ -684,7 +696,7 @@ function shopItems() {
   if (tall) g3.push(['tall', '支柱（150〜180cm）', `${tall}本`]);
   if (short) g3.push(['short', '支柱（120cm程度）', `${short * 2}本`]);
   if (net.length) g3.push(['net', '園芸ネットと支柱', `${net.map(p => p.name).join('・')}用`]);
-  if (ps.some(p => p.net)) g3.push(['bugnet', '防虫ネット', '葉もの・根もの用']);
+  if (ps.some(p => p.net)) g3.push(['bugnet', '防虫ネット・防鳥ネット', `${ps.filter(p => p.net).map(p => SHORT[p.id]).join('・')}用`]);
   if (ps.some(p => p.support)) g3.push(['tie', '園芸用のひも（誘引用）', '1巻']);
   g3.push(['can', 'ジョウロ', 'はす口つき'], ['cut', '園芸用ハサミ', '収穫・剪定用']);
   items.push(['道具・資材', g3]);
@@ -736,7 +748,7 @@ function renderGuide() {
     const dates = [];
     if (s.m === 'indoor') dates.push(['室内で種まき', s.sow], ['外に植え付け', s.P]);
     else if (s.m === 'nursery' || s.m === 'seedling') dates.push(['苗を買う', add(s.P, -7)], ['植え付け', s.P]);
-    else if (s.m === 'tuber') dates.push(['種イモの植え付け', s.P]);
+    else if (s.m === 'tuber') dates.push([p.bulb ? '球根の植え付け' : '種イモの植え付け', s.P]);
     else dates.push(['種まき', s.P]);
     dates.push([isF ? '咲きはじめ' : '収穫はじめ', s.h0], [isF ? '咲きおわり' : '収穫おわり', s.h1]);
     return `<section class="gp" style="--c:${p.color}"><h2><i></i>${p.name}${n > 1 ? ` <small>×${n}</small>` : ''}</h2><div class="sci">${p.sci}</div>` +

@@ -121,11 +121,12 @@ h1,h2,h3{margin:0;font-weight:600;font-feature-settings:"palt"}
 .side-loc{flex:1;display:grid;line-height:1.35}
 .side-loc b{font-size:15px}
 .side-loc span{font-size:13px;color:var(--muted)}
-.tabs{display:flex;align-items:center;gap:2px;padding:0 10px;border-bottom:1px solid var(--line)}
-.tab{border:0;background:none;min-height:44px;padding:0 8px;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.tabs{--tabbg:var(--card);position:relative;display:flex;align-items:center;gap:2px;padding:0 0 0 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:none;min-height:44px;padding:0 8px;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:5px;white-space:nowrap}
 .tab[aria-selected=true]{color:var(--green-ink);border-color:var(--green);font-weight:600}
 .cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--green);color:#fff;font-size:11px;font-weight:600;padding:0 5px}
-.tabs .sbtn{margin-left:auto;width:40px;height:40px;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.tabs .sbtn{margin-left:auto;position:sticky;right:0;flex:none;width:52px;height:44px;padding-left:12px;border:0;background:linear-gradient(to right,transparent,var(--tabbg) 12px);color:var(--muted);display:grid;place-items:center}
 .search{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
 .search input{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
 .plist{list-style:none;margin:0;padding:6px;overflow:auto;flex:1}
@@ -341,6 +342,7 @@ h1,h2,h3{margin:0;font-weight:600;font-feature-settings:"palt"}
   .dots i.on{background:var(--green)}
   #planner{display:block;padding:10px 12px 0}
   #planner .side{position:static;max-height:none;box-shadow:none;background:none;border-radius:0}
+  #planner .side .tabs{--tabbg:var(--bg)}
   .side-h{padding:4px 2px 8px}
   .plist{padding:6px 0 100px;overflow:visible}
   #planner.v-plan .side,#planner.v-list .main{display:none}
